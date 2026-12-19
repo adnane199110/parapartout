@@ -238,13 +238,97 @@ function t(key, vars) {
 
 /* ---------------- helpers ---------------- */
 
+const AR_MAP = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه" };
+
 const norm = s => (s || "")
   .toString()
   .toLowerCase()
   .normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "")
   .replace(/[\u064b-\u0652\u0670\u0640]/g, "")
+  .replace(/[أإآٱىئؤة]/g, ch => AR_MAP[ch] || ch)
+  .replace(/[^a-z0-9\u0600-\u06ff ]+/g, " ")
+  .replace(/\s+/g, " ")
   .trim();
+
+const arStem = tok => (tok.startsWith("ال") && tok.length > 4 ? tok.slice(2) : tok);
+
+function lev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  if (Math.abs(m - n) > 2) return 3;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+const BRAND_AR = {
+  "cerave": ["سيرافي", "سيرافيه"],
+  "la roche-posay": ["لاروش بوزيه", "لاروش", "لروش"],
+  "bioderma": ["بيوديرما"],
+  "avene": ["افين"],
+  "uriage": ["اورياج", "يورياج"],
+  "svr": ["اس في ار"],
+  "mustela": ["موستيلا"],
+  "vichy": ["فيشي"],
+  "nuxe": ["نوكس"],
+  "ducray": ["دوكراي"],
+  "noreva": ["نوريفا"],
+  "codexial": ["كوديكسيال"],
+  "batiste": ["باتيست"],
+  "so bio": ["سو بيو"],
+  "gilbert": ["جيلبرت", "جيلبير"],
+  "eric favre": ["اريك فافر"],
+  "perfectil": ["بيرفكتيل"]
+};
+
+const CAT_WORDS = {
+  visage: ["visage", "face", "peau", "وجه", "بشره", "بشرة"],
+  corps: ["corps", "body", "جسم", "الجسم"],
+  cheveux: ["cheveux", "cheveu", "hair", "شعر", "شامبو", "الشعر"],
+  bebe: ["bebe", "baby", "اطفال", "أطفال", "طفل", "بيبي"],
+  complements: ["complements", "complement", "vitamines", "مكملات", "فيتامين", "مكمل"],
+  solaires: ["solaires", "solaire", "soleil", "sun", "spf", "واقي شمس", "شمس", "الشمس", "واقي"]
+};
+
+function productHaystack(p) {
+  const parts = [p.brand || "", p.name_fr || "", p.name_ar || "", p.size || "", p.id.replace(/-/g, " ")];
+  const cat = state.data.categories.find(c => c.id === p.category);
+  if (cat) parts.push(cat.fr, cat.ar);
+  const aliases = BRAND_AR[norm(p.brand || "")];
+  if (aliases) parts.push(aliases.join(" "));
+  if (CAT_WORDS[p.category]) parts.push(CAT_WORDS[p.category].join(" "));
+  return norm(parts.join(" "));
+}
+
+function scoreProduct(p, tokens) {
+  const hay = productHaystack(p);
+  const hayTokens = hay.split(" ").map(arStem);
+  let score = 0;
+  for (const raw of tokens) {
+    const tok = arStem(raw);
+    if (!tok) continue;
+    let best = 0;
+    for (const ht of hayTokens) {
+      if (ht === tok) { best = Math.max(best, 100); continue; }
+      if (ht.startsWith(tok)) { best = Math.max(best, 70); continue; }
+      if (tok.length >= 3 && ht.includes(tok)) { best = Math.max(best, 45); continue; }
+      if (tok.length >= 4 && lev(ht, tok) <= 1) { best = Math.max(best, 35); continue; }
+      if (tok.length >= 7 && lev(ht, tok) <= 2) { best = Math.max(best, 22); }
+    }
+    if (best === 0) return 0; // every token must match something
+    score += best;
+  }
+  if (p.bestSeller) score += 3;
+  return score;
+}
 
 const fmtPrice = n => `${new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 0 }).format(n)} ${t("currency")}`;
 const PHONE_DISPLAY = "+212 670 836 991"; // display only, mirrors WHATSAPP_NUMBER
@@ -400,13 +484,19 @@ function renderChips() {
 function visibleProducts() {
   if (!state.data) return [];
   const q = norm(state.search);
-  return state.data.products.filter(p => {
-    if (state.filter !== "all" && p.category !== state.filter) return false;
+  const tokens = q ? q.split(" ").filter(Boolean) : [];
+  let list = state.data.products.filter(p => {
     if (state.stockOnly && p.stock !== "in") return false;
-    if (!q) return true;
-    return norm(p.name_fr).includes(q) || norm(p.name_ar).includes(q)
-      || norm(p.brand || "").includes(q) || norm(categoryLabel(p.category)).includes(q);
+    // a search always covers the whole catalogue, whatever chip is active
+    if (!q && state.filter !== "all" && p.category !== state.filter) return false;
+    return true;
   });
+  if (!q) return list;
+  return list
+    .map(p => ({ p, score: scoreProduct(p, tokens) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.p.name_fr.localeCompare(b.p.name_fr))
+    .map(x => x.p);
 }
 
 function productCard(p) {
@@ -441,7 +531,10 @@ function renderProducts() {
   const list = visibleProducts();
   grid.innerHTML = list.map(productCard).join("");
   const empty = $("#emptyState");
-  if (empty) empty.hidden = list.length > 0;
+  if (empty) {
+    empty.hidden = list.length > 0;
+    if (!list.length) renderEmptySuggestions();
+  }
   const count = $("#resultCount");
   if (count) count.textContent = list.length === 1 ? t("resultsOne") : t("results", { n: list.length });
 }
@@ -663,6 +756,25 @@ function bindEvents() {
   document.addEventListener("click", e => {
     const langBtn = e.target.closest(".lang-opt");
     if (langBtn) { setLanguage(langBtn.dataset.lang); return; }
+
+    const sc = e.target.closest("[data-suggest-cat]");
+    if (sc) {
+      state.search = ""; const si = $("#searchInput"); if (si) si.value = "";
+      const clr = $("#searchClear"); if (clr) clr.hidden = true;
+      state.filter = sc.getAttribute("data-suggest-cat");
+      renderChips(); renderProducts();
+      return;
+    }
+
+    const sb = e.target.closest("[data-suggest-brand]");
+    if (sb) {
+      const brand = sb.getAttribute("data-suggest-brand");
+      state.search = brand; state.filter = "all";
+      const si = $("#searchInput"); if (si) si.value = brand;
+      const clr = $("#searchClear"); if (clr) clr.hidden = false;
+      renderChips(); renderProducts();
+      return;
+    }
 
     const chip = e.target.closest("[data-filter]");
     if (chip) { state.filter = chip.dataset.filter; renderChips(); renderProducts(); return; }
@@ -940,3 +1052,41 @@ function renderHeroList() {
       <span>${fmtPrice(p.price)}</span>
     </li>`).join("");
 }
+
+
+function renderEmptySuggestions() {
+  const box = $("#emptySuggest");
+  if (!box || !state.data) return;
+  const q = norm(state.search);
+  const cats = state.data.categories;
+  const suggested = cats
+    .map(c => {
+      const words = [norm(c.fr), norm(c.ar), ...(CAT_WORDS[c.id] || [])];
+      const hit = q && words.some(w => w && (w.includes(q) || q.includes(w)));
+      return { c, hit };
+    })
+    .sort((a, b) => (b.hit ? 1 : 0) - (a.hit ? 1 : 0))
+    .slice(0, 4)
+    .map(x => x.c);
+
+  const brands = [];
+  state.data.products.forEach(p => { if (p.brand && brands.indexOf(p.brand) === -1) brands.push(p.brand); });
+
+  box.innerHTML = `
+    <p class="empty-hint">${t("shop.emptyHint")}</p>
+    <div class="empty-chips">
+      ${suggested.map(c => `<button type="button" class="chip" data-suggest-cat="${c.id}">${state.lang === "ar" ? c.ar : c.fr}</button>`).join("")}
+      ${brands.slice(0, 3).map(b => `<button type="button" class="chip" data-suggest-brand="${b}">${b}</button>`).join("")}
+    </div>`;
+}
+
+Object.assign(I18N.fr, {
+  "shop.empty": "Aucun produit ne correspond à cette recherche.",
+  "shop.emptyHint": "Essayez une catégorie ou une marque :",
+  "shop.searchAll": "Recherche dans tout le catalogue"
+});
+Object.assign(I18N.ar, {
+  "shop.empty": "لا يوجد منتج يطابق بحثك.",
+  "shop.emptyHint": "جرّب قسماً أو علامة:",
+  "shop.searchAll": "البحث في كل المنتجات"
+});
