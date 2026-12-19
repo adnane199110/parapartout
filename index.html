@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parapartout — Parapharmacie &amp; dermo-cosmétique au Maroc</title>
+<meta name="description" content="Parapartout — parapharmacie et dermo-cosmétique au Maroc. Soin du visage, du corps, des cheveux, bébé, solaires et compléments. Produits authentiques, livraison partout au Maroc, conseil pharmacien.">
+<meta name="theme-color" content="#2E5A4C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Parapartout — Parapharmacie &amp; dermo-cosmétique au Maroc">
+<meta property="og:description" content="Soin du visage, du corps, des cheveux, bébé, solaires et compléments. Produits authentiques, livraison partout au Maroc.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#boutique" data-i18n="a11y.skip">Aller à la boutique</a>
+
+<div class="notice-bar">
+  <span class="notice-dot" aria-hidden="true"></span>
+  <p data-i18n="notice">Boutique en préparation : noms, prix et photos des produits sont provisoires.</p>
+</div>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-word">Parapartout</span>
+      <span class="brand-tag" data-i18n="brand.tag">Parapharmacie &amp; dermo-cosmétique</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navigation">
+      <a href="#boutique" data-i18n="nav.shop">Boutique</a>
+      <a href="#categories" data-i18n="nav.categories">Catégories</a>
+      <a href="#pourquoi" data-i18n="nav.why">Pourquoi nous</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Langue / اللغة">
+        <button type="button" class="lang-opt is-active" data-lang="fr">FR</button>
+        <button type="button" class="lang-opt" data-lang="ar">ع</button>
+      </div>
+      <button class="cart-button" id="cartButton" type="button" aria-controls="cartDrawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h2l2.2 10.4a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 2-1.6L21 9H7"/>
+          <circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/>
+        </svg>
+        <span class="cart-label" data-i18n="nav.cart">Panier</span>
+        <span class="cart-count" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Parapharmacie en ligne · Maroc</p>
+        <h1>
+          <span data-i18n="hero.title1">Le soin de la peau,</span>
+          <em data-i18n="hero.title2">choisi avec soin.</em>
+        </h1>
+        <p class="hero-lede" data-i18n="hero.lede">Dermo-cosmétique et parapharmacie pour le visage, le corps, les cheveux, bébé, les solaires et les compléments. Des produits authentiques, un conseil pharmacien, et la livraison partout au Maroc.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#boutique" data-i18n="hero.cta1">Découvrir la boutique</a>
+          <a class="btn btn-ghost" href="#pourquoi" data-i18n="hero.cta2">Pourquoi Parapartout</a>
+        </div>
+        <ul class="hero-facts">
+          <li>
+            <span class="fact-k" data-i18n="hero.fact1.t">Authentique</span>
+            <span class="fact-v" data-i18n="hero.fact1.d">Produits de parapharmacie sélectionnés</span>
+          </li>
+          <li>
+            <span class="fact-k" data-i18n="hero.fact2.t">Partout au Maroc</span>
+            <span class="fact-v" data-i18n="hero.fact2.d">Livraison dans toutes les villes</span>
+          </li>
+          <li>
+            <span class="fact-k" data-i18n="hero.fact3.t">Conseil pharmacien</span>
+            <span class="fact-v" data-i18n="hero.fact3.d">Une routine adaptée à votre peau</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-art">
+        <div class="hero-frame">
+          <span class="ph-chip" data-i18n="ph.photo">Emplacement photo</span>
+          <svg class="hero-botanical" viewBox="0 0 320 420" fill="none" aria-hidden="true">
+            <path d="M160 400V150" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+            <path d="M160 300c-52 0-88-30-96-74 44-6 88 18 96 74Z" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M160 240c46 0 78-26 86-66-40-6-80 16-86 66Z" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M160 186c-40 0-68-24-74-58 34-4 68 14 74 58Z" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M160 132c34 0 58-20 64-50-30-4-60 12-64 50Z" stroke="currentColor" stroke-width="1.2"/>
+            <circle cx="160" cy="150" r="6" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          <div class="hero-frame-caption">
+            <span data-i18n="hero.frame">Photo de marque à ajouter</span>
+          </div>
+        </div>
+        <div class="hero-note">
+          <span class="hero-note-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.note">Commande simple sur WhatsApp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="wrap trust-inner">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div><strong data-i18n="trust.1.t">100% authentique</strong><span data-i18n="trust.1.d">Produits de parapharmacie sélectionnés</span></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+        <div><strong data-i18n="trust.2.t">Livraison partout au Maroc</strong><span data-i18n="trust.2.d">Toutes les villes, commande par WhatsApp</span></div>
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3.2-6.4"/><path d="M8.5 11.5h7M8.5 14.5h4"/><path d="M20 4v5h-5"/></svg>
+        <div><strong data-i18n="trust.3.t">Conseil pharmacien</strong><span data-i18n="trust.3.d">Une routine adaptée à votre peau</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section categories" id="categories">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow" data-i18n="cats.eyebrow">Catégories</p>
+        <h2 data-i18n="cats.title">Trouvez votre soin</h2>
+        <p class="section-lede" data-i18n="cats.lede">Six familles de produits, une même exigence : des références de parapharmacie choisies pour leur efficacité et leur tolérance.</p>
+      </header>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </section>
+
+  <section class="section shop" id="boutique">
+    <div class="wrap">
+      <header class="section-head shop-head">
+        <div>
+          <p class="eyebrow" data-i18n="shop.eyebrow">La boutique</p>
+          <h2 data-i18n="shop.title">Tous nos produits</h2>
+        </div>
+        <p class="shop-count" id="resultCount"></p>
+      </header>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+          <input type="search" id="searchInput" autocomplete="off" data-i18n-ph="shop.search" placeholder="Rechercher un produit">
+        </div>
+        <label class="stock-toggle">
+          <input type="checkbox" id="stockOnly">
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span data-i18n="shop.stockOnly">En stock seulement</span>
+        </label>
+      </div>
+
+      <div class="chips" id="filterChips" role="group" aria-label="Filtres"></div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <p class="empty-title" data-i18n="shop.empty">Aucun produit ne correspond à cette recherche.</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="resetFilters" data-i18n="shop.reset">Réinitialiser les filtres</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section why" id="pourquoi">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow" data-i18n="why.eyebrow">Pourquoi Parapartout</p>
+        <h2 data-i18n="why.title">La parapharmacie, sans compromis</h2>
+      </header>
+      <div class="why-grid">
+        <article class="why-card">
+          <span class="why-num">01</span>
+          <h3 data-i18n="why.1.t">Des produits authentiques</h3>
+          <p data-i18n="why.1.d">Nous travaillons avec des références de parapharmacie et de dermo-cosmétique sélectionnées pour leur qualité. Ce que vous recevez correspond à ce qui est décrit sur la boutique.</p>
+        </article>
+        <article class="why-card">
+          <span class="why-num">02</span>
+          <h3 data-i18n="why.2.t">Livraison partout au Maroc</h3>
+          <p data-i18n="why.2.d">De Tanger à Dakhla, votre commande part vers toutes les villes du pays. Vous confirmez votre panier sur WhatsApp et nous organisons la livraison avec vous.</p>
+        </article>
+        <article class="why-card">
+          <span class="why-num">03</span>
+          <h3 data-i18n="why.3.t">Un conseil pharmacien</h3>
+          <p data-i18n="why.3.d">Un doute sur une routine, une peau réactive, un âge ou un besoin précis ? Écrivez-nous : nous vous orientons vers le soin qui convient, sans surcharge inutile.</p>
+        </article>
+      </div>
+      <aside class="why-panel">
+        <p class="why-panel-text" data-i18n="why.panel">Parapartout est une parapharmacie en ligne marocaine : dermo-cosmétique, soin du corps et des cheveux, produits bébé, solaires et compléments alimentaires.</p>
+        <a class="btn btn-primary" href="#contact" data-i18n="why.panelCta">Poser une question</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="wrap contact-inner">
+      <div class="contact-copy">
+        <p class="eyebrow" data-i18n="contact.eyebrow">Contact</p>
+        <h2 data-i18n="contact.title">Parlons de votre routine</h2>
+        <p class="section-lede" data-i18n="contact.lede">Une question sur un produit, une commande, une livraison ? Écrivez-nous sur WhatsApp : c'est le canal le plus rapide pour vous répondre.</p>
+        <a class="btn btn-wa" id="contactWa" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-.9 1.6-.7 2.6.5 2.2 2.6 4.6 4.9 5.3 1 .3 1.9.2 2.6-.2.4-.2.8-.6.9-1.1.1-.2.1-.4 0-.5Z"/></svg>
+          <span data-i18n="contact.wa">Écrire sur WhatsApp</span>
+        </a>
+        <p class="contact-note" data-i18n="contact.note">Numéro WhatsApp : +212 670 836 991 · provisoire</p>
+      </div>
+
+      <div class="contact-card">
+        <ul class="contact-list">
+          <li>
+            <span class="contact-k" data-i18n="contact.k1">WhatsApp</span>
+            <span class="contact-v" id="contactPhone">+212 670 836 991</span>
+          </li>
+          <li>
+            <span class="contact-k" data-i18n="contact.k2">E-mail</span>
+            <span class="contact-v is-placeholder" data-i18n="contact.v2">à compléter</span>
+          </li>
+          <li>
+            <span class="contact-k" data-i18n="contact.k3">Horaires</span>
+            <span class="contact-v is-placeholder" data-i18n="contact.v3">à compléter</span>
+          </li>
+          <li>
+            <span class="contact-k" data-i18n="contact.k4">Livraison</span>
+            <span class="contact-v" data-i18n="contact.v4">Partout au Maroc</span>
+          </li>
+        </ul>
+        <div class="contact-social">
+          <a href="https://www.instagram.com/parapartout/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/profile.php?id=61597984130907" target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-word">Parapartout</span>
+      <p data-i18n="footer.tag">Parapharmacie &amp; dermo-cosmétique — Maroc</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#boutique" data-i18n="nav.shop">Boutique</a>
+      <a href="#categories" data-i18n="nav.categories">Catégories</a>
+      <a href="#pourquoi" data-i18n="nav.why">Pourquoi nous</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <p class="footer-legal" data-i18n="footer.legal">Mentions légales et conditions de vente à compléter.</p>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="cartDrawer" aria-hidden="true" aria-labelledby="cartTitle" role="dialog">
+  <header class="drawer-head">
+    <h2 id="cartTitle" data-i18n="cart.title">Votre panier</h2>
+    <button type="button" class="icon-btn" id="cartClose" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="drawer-body">
+    <div class="cart-empty" id="cartEmpty">
+      <p data-i18n="cart.empty">Votre panier est vide.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="cartEmptyCta" data-i18n="cart.emptyCta">Voir la boutique</button>
+    </div>
+    <ul class="cart-items" id="cartItems"></ul>
+  </div>
+
+  <footer class="drawer-foot" id="cartFoot" hidden>
+    <div class="cart-total">
+      <span data-i18n="cart.total">Total</span>
+      <strong id="cartTotal">0 DH</strong>
+    </div>
+    <div class="cart-fields">
+      <label>
+        <span data-i18n="cart.name">Nom</span>
+        <input type="text" id="customerName" autocomplete="name" data-i18n-ph="cart.namePh" placeholder="Votre nom">
+      </label>
+      <label>
+        <span data-i18n="cart.city">Ville</span>
+        <input type="text" id="customerCity" autocomplete="address-level2" data-i18n-ph="cart.cityPh" placeholder="Votre ville">
+      </label>
+    </div>
+    <button type="button" class="btn btn-wa btn-block" id="checkoutBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-.9 1.6-.7 2.6.5 2.2 2.6 4.6 4.9 5.3 1 .3 1.9.2 2.6-.2.4-.2.8-.6.9-1.1.1-.2.1-.4 0-.5Z"/></svg>
+      <span data-i18n="cart.checkout">Commander sur WhatsApp</span>
+    </button>
+    <p class="cart-hint" data-i18n="cart.hint">Le message WhatsApp reprend vos articles, les quantités et le total. La commande est confirmée avec nous avant l'expédition.</p>
+  </footer>
+</aside>
+
+<div class="modal" id="quickView" aria-hidden="true" role="dialog" aria-labelledby="qvName">
+  <div class="modal-panel">
+    <button type="button" class="icon-btn modal-close" id="qvClose" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="qv-media" id="qvMedia"><span class="ph-chip" data-i18n="ph.photo">Emplacement photo</span></div>
+    <div class="qv-body">
+      <p class="qv-cat" id="qvCat"></p>
+      <h2 id="qvName"></h2>
+      <p class="qv-price" id="qvPrice"></p>
+      <p class="qv-stock" id="qvStock"></p>
+      <p class="qv-desc" data-i18n="qv.desc">Fiche produit en cours de rédaction : ingrédients, contenance et conseils d'utilisation seront ajoutés ici.</p>
+      <div class="qv-actions">
+        <div class="qty" id="qvQtyWrap">
+          <button type="button" class="qty-btn" id="qvMinus" aria-label="Moins">−</button>
+          <span id="qvQty" aria-live="polite">1</span>
+          <button type="button" class="qty-btn" id="qvPlus" aria-label="Plus">+</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="qvAdd" data-i18n="qv.add">Ajouter au panier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+{
+  "_readme": "Catalogue Parapartout. Modifiez uniquement les produits ci-dessous. price = prix en dirhams (nombre entier). stock = 'in' (disponible) ou 'out' (épuisé). image = chemin vers une photo dans /assets/products/ (ex: assets/products/serum.jpg). placeholder: true affiche la mention 'provisoire' ; passez-le à false quand le produit est réel.",
+  "shop": {
+    "currency": "MAD",
+    "currencyLabelFr": "DH",
+    "currencyLabelAr": "درهم"
+  },
+  "categories": [
+    { "id": "visage", "fr": "Visage", "ar": "الوجه" },
+    { "id": "corps", "fr": "Corps", "ar": "الجسم" },
+    { "id": "cheveux", "fr": "Cheveux", "ar": "الشعر" },
+    { "id": "bebe", "fr": "Bébé", "ar": "الأطفال" },
+    { "id": "complements", "fr": "Compléments", "ar": "المكملات" },
+    { "id": "solaires", "fr": "Solaires", "ar": "الواقي الشمسي" }
+  ],
+  "products": [
+    {
+      "id": "visage-nettoyant",
+      "category": "visage",
+      "name_fr": "Nettoyant visage doux",
+      "name_ar": "غسول لطيف للوجه",
+      "price": 89,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "visage-serum",
+      "category": "visage",
+      "name_fr": "Sérum visage",
+      "name_ar": "سيروم للوجه",
+      "price": 149,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "visage-creme",
+      "category": "visage",
+      "name_fr": "Crème hydratante visage",
+      "name_ar": "كريم مرطب للوجه",
+      "price": 129,
+      "stock": "out",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "corps-lait",
+      "category": "corps",
+      "name_fr": "Lait corporel",
+      "name_ar": "حليب للجسم",
+      "price": 79,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "corps-gel",
+      "category": "corps",
+      "name_fr": "Gel douche doux",
+      "name_ar": "جل استحمام لطيف",
+      "price": 59,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "corps-mains",
+      "category": "corps",
+      "name_fr": "Crème mains",
+      "name_ar": "كريم لليدين",
+      "price": 45,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "cheveux-shampooing",
+      "category": "cheveux",
+      "name_fr": "Shampooing doux",
+      "name_ar": "شامبو لطيف",
+      "price": 69,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "cheveux-masque",
+      "category": "cheveux",
+      "name_fr": "Masque capillaire",
+      "name_ar": "قناع للشعر",
+      "price": 95,
+      "stock": "out",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "bebe-creme",
+      "category": "bebe",
+      "name_fr": "Crème pour le change",
+      "name_ar": "كريم تغيير الحفاض",
+      "price": 85,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "bebe-gel",
+      "category": "bebe",
+      "name_fr": "Gel lavant bébé",
+      "name_ar": "جل تنظيف للأطفال",
+      "price": 75,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "complements-vitamines",
+      "category": "complements",
+      "name_fr": "Complément vitamines",
+      "name_ar": "مكمل فيتامينات",
+      "price": 110,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "complements-magnesium",
+      "category": "complements",
+      "name_fr": "Magnésium",
+      "name_ar": "مغنيسيوم",
+      "price": 95,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "solaires-creme",
+      "category": "solaires",
+      "name_fr": "Crème solaire SPF 50",
+      "name_ar": "واقي شمس SPF 50",
+      "price": 135,
+      "stock": "in",
+      "image": "",
+      "placeholder": true
+    },
+    {
+      "id": "solaires-apres",
+      "category": "solaires",
+      "name_fr": "Lait après-soleil",
+      "name_ar": "حليب بعد التعرض للشمس",
+      "price": 89,
+      "stock": "out",
+      "image": "",
+      "placeholder": true
+    }
+  ]
+}
