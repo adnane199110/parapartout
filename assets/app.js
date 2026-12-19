@@ -100,6 +100,8 @@ const I18N = {
     "added": "Ajouté au panier",
     "remove": "Retirer",
     "prov": "Provisoire",
+    "tileNote": "Visuel provisoire",
+    "priceIndicative": "prix indicatif",
     "catCount": "{n} produits",
     "qvAria": "Voir le produit",
     "checkoutIntro": "Bonjour Parapartout, je souhaite commander :",
@@ -197,6 +199,8 @@ const I18N = {
     "added": "أُضيف إلى السلة",
     "remove": "حذف",
     "prov": "مؤقت",
+    "tileNote": "صورة مؤقتة",
+    "priceIndicative": "سعر استرشادي",
     "catCount": "{n} منتج",
     "qvAria": "عرض المنتج",
     "checkoutIntro": "مرحباً Parapartout، أريد أن أطلب:",
@@ -246,6 +250,40 @@ const fmtPrice = n => `${new Intl.NumberFormat("fr-MA", { maximumFractionDigits:
 const PHONE_DISPLAY = "+212 670 836 991"; // display only, mirrors WHATSAPP_NUMBER
 
 function productName(p) { return state.lang === "ar" ? (p.name_ar || p.name_fr) : (p.name_fr || p.name_ar); }
+
+function productTitle(p) { return p.brand ? `${p.brand} ${productName(p)}` : productName(p); }
+
+function brandInitials(brand) {
+  return (brand || "")
+    .split(/[\s\-\/]+/)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map(w => w[0])
+    .join("")
+    .toUpperCase();
+}
+
+const PACK_SHAPES = {
+  bottle: '<rect x="42" y="54" width="36" height="84" rx="9"/><rect x="53" y="36" width="14" height="18" rx="3"/><rect x="49" y="24" width="22" height="12" rx="4"/>',
+  jar: '<rect x="30" y="66" width="60" height="60" rx="13"/><rect x="26" y="50" width="68" height="17" rx="6"/>',
+  tube: '<path d="M44 46h32v86a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6z"/><rect x="50" y="28" width="20" height="18" rx="4"/>',
+  pump: '<rect x="40" y="72" width="40" height="66" rx="9"/><rect x="53" y="48" width="14" height="24"/><path d="M53 48h20v-9h-8"/><rect x="49" y="32" width="20" height="9" rx="3"/>',
+  spray: '<rect x="44" y="68" width="32" height="70" rx="9"/><rect x="55" y="50" width="10" height="18"/><path d="M65 50h12l5 9H65z"/><path d="M84 42h5M84 49h8M84 56h5"/>',
+  box: '<rect x="34" y="46" width="52" height="92" rx="5"/><path d="M45 64h30M45 75h22"/>',
+  pouch: '<path d="M36 52h48v84a7 7 0 0 1-7 7H43a7 7 0 0 1-7-7z"/><path d="M36 52l7-9h34l7 9"/>'
+};
+
+function tileHtml(p, mini) {
+  const shape = PACK_SHAPES[p.shape] || PACK_SHAPES.bottle;
+  return `<span class="tile${mini ? " tile-mini" : ""}" data-cat="${p.category}">
+    <span class="tile-pack" aria-hidden="true">
+      <svg viewBox="0 0 120 160" fill="rgba(46,90,76,0.07)" stroke="rgba(46,90,76,0.32)" stroke-width="1.6" stroke-linejoin="round">${shape}</svg>
+      <span class="tile-mono">${brandInitials(p.brand)}</span>
+    </span>
+    ${mini ? "" : `<span class="tile-brand">${p.brand || ""}</span>`}
+    ${mini ? "" : `<span class="tile-note">${t("tileNote")}</span>`}
+  </span>`;
+}
 
 function categoryLabel(id) {
   const c = state.data.categories.find(x => x.id === id);
@@ -298,12 +336,23 @@ function applyLanguage() {
 
   const phone = $("#contactPhone");
   if (phone) phone.textContent = PHONE_DISPLAY;
-  const contactWa = $("#contactWa");
-  if (contactWa) contactWa.href = waLink("");
+  const priceNote = $("#priceNote");
+  if (priceNote && state.data) {
+    priceNote.textContent = state.lang === "ar" ? (state.data.shop.priceNoteAr || "") : (state.data.shop.priceNoteFr || "");
+  }
+  ["contactWa", "heroWa", "footerWa"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = waLink("");
+  });
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   $$(".lang-opt").forEach(b => b.classList.toggle("is-active", b.dataset.lang === state.lang));
 
   renderCategories();
+  renderBrands();
+  renderBest();
+  renderHeroList();
   renderChips();
   renderProducts();
   renderCart();
@@ -325,9 +374,12 @@ function renderCategories() {
     const count = state.data.products.filter(p => p.category === c.id).length;
     return `
       <button type="button" class="cat-card" data-cat="${c.id}">
-        <span class="cat-icon">${glyphFor(c.id)}</span>
-        <span class="cat-name">${state.lang === "ar" ? c.ar : c.fr}</span>
-        <span class="cat-count">${t("catCount", { n: count })}</span>
+        <span class="cat-media">${c.image ? `<img src="${c.image}" alt="" loading="lazy">` : ""}</span>
+        <span class="cat-body">
+          <span class="cat-icon">${glyphFor(c.id)}</span>
+          <span class="cat-name">${state.lang === "ar" ? c.ar : c.fr}</span>
+          <span class="cat-count">${t("catCount", { n: count })}</span>
+        </span>
         <span class="cat-go" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
@@ -352,27 +404,28 @@ function visibleProducts() {
     if (state.filter !== "all" && p.category !== state.filter) return false;
     if (state.stockOnly && p.stock !== "in") return false;
     if (!q) return true;
-    return norm(p.name_fr).includes(q) || norm(p.name_ar).includes(q) || norm(categoryLabel(p.category)).includes(q);
+    return norm(p.name_fr).includes(q) || norm(p.name_ar).includes(q)
+      || norm(p.brand || "").includes(q) || norm(categoryLabel(p.category)).includes(q);
   });
 }
 
 function productCard(p) {
   const out = p.stock !== "in";
   const media = p.image
-    ? `<img src="${p.image}" alt="${productName(p)}" loading="lazy">`
-    : `<span class="media-glyph">${glyphFor(p.category)}</span>`;
+    ? `<img src="${p.image}" alt="${productTitle(p)}" loading="lazy">`
+    : tileHtml(p);
   return `
     <article class="product-card${out ? " is-out" : ""}" data-id="${p.id}">
       <div class="product-media">
         ${media}
-        ${p.placeholder ? `<span class="badge-ph">${t("prov")}</span>` : ""}
         <span class="badge-stock${out ? " out" : ""}">${out ? t("outStock") : t("inStock")}</span>
       </div>
       <div class="product-body">
-        <p class="product-cat">${categoryLabel(p.category)}</p>
-        <button type="button" class="product-name" data-qv="${p.id}" aria-label="${t("qvAria")} : ${productName(p)}">${productName(p)}</button>
+        <p class="product-cat">${p.brand || categoryLabel(p.category)}</p>
+        <button type="button" class="product-name" data-qv="${p.id}" aria-label="${t("qvAria")} : ${productTitle(p)}">${productName(p)}</button>
+        <span class="product-size">${p.size || categoryLabel(p.category)}</span>
         <div class="product-foot">
-          <span class="price">${fmtPrice(p.price)}</span>
+          <span class="price">${p.priceOld ? `<span class="price-old">${fmtPrice(p.priceOld)}</span>` : ""}${fmtPrice(p.price)}${p.priceProvisional ? `<span class="price-flag" title="${t("priceIndicative")}">*</span>` : ""}</span>
           <button type="button" class="add-btn" data-add="${p.id}" ${out ? "disabled" : ""}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             ${out ? t("outStock") : t("add")}
@@ -463,12 +516,12 @@ function renderCart() {
     const out = p.stock !== "in";
     const thumb = p.image
       ? `<img src="${p.image}" alt="">`
-      : glyphFor(p.category);
+      : tileHtml(p, true);
     return `
       <li class="cart-item">
         <span class="cart-thumb">${thumb}</span>
         <div>
-          <p class="cart-item-name">${productName(p)}</p>
+          <p class="cart-item-name">${productTitle(p)}</p>
           <p class="cart-item-meta">${categoryLabel(p.category)}${out ? " · " + t("outStock") : ""}</p>
           <div class="qty" style="margin-top:8px">
             <button type="button" class="qty-btn" data-dec="${p.id}" aria-label="−">−</button>
@@ -499,7 +552,7 @@ function buildOrderMessage() {
   state.cart.forEach(line => {
     const p = findProduct(line.id);
     if (!p) return;
-    lines.push(`• ${productName(p)} × ${line.qty} — ${fmtPrice(p.price * line.qty)}`);
+    lines.push(`• ${productTitle(p)} × ${line.qty} — ${fmtPrice(p.price * line.qty)}`);
   });
   lines.push("", `${t("msgTotal")} : ${fmtPrice(cartTotal())}`);
   const name = ($("#customerName")?.value || "").trim();
@@ -522,12 +575,12 @@ function fillQuickView(p) {
   const out = p.stock !== "in";
   const media = $("#qvMedia");
   if (media) {
-    media.innerHTML = (p.image
-      ? `<img src="${p.image}" alt="${productName(p)}">`
-      : `<span class="media-glyph" style="width:38%">${glyphFor(p.category)}</span>`)
-      + (p.placeholder ? `<span class="ph-chip">${t("prov")}</span>` : "");
+    media.innerHTML = p.image
+      ? `<img src="${p.image}" alt="${productTitle(p)}">`
+      : tileHtml(p);
   }
-  const cat = $("#qvCat"); if (cat) cat.textContent = categoryLabel(p.category);
+  const cat = $("#qvCat");
+  if (cat) cat.textContent = (p.brand ? p.brand + " · " : "") + categoryLabel(p.category);
   const name = $("#qvName"); if (name) name.textContent = productName(p);
   const price = $("#qvPrice"); if (price) price.textContent = fmtPrice(p.price);
   const stock = $("#qvStock");
@@ -626,7 +679,7 @@ function bindEvents() {
     if (add) { addToCart(add.dataset.add, 1); return; }
 
     const qv = e.target.closest("[data-qv]");
-    if (qv) { openQuickView(qv.dataset.qv); return; }
+    if (qv) { e.preventDefault(); openQuickView(qv.dataset.qv); return; }
 
     const inc = e.target.closest("[data-inc]");
     if (inc) { const l = state.cart.find(x => x.id === inc.dataset.inc); if (l) setQty(l.id, l.qty + 1); return; }
@@ -637,6 +690,25 @@ function bindEvents() {
     const rm = e.target.closest("[data-remove]");
     if (rm) { setQty(rm.dataset.remove, 0); return; }
   });
+
+  $("#searchClear")?.addEventListener("click", () => {
+    state.search = "";
+    const s = $("#searchInput"); if (s) { s.value = ""; s.focus(); }
+    $("#searchClear").hidden = true;
+    renderProducts();
+  });
+
+  $("#menuToggle")?.addEventListener("click", () => $("#catNav")?.classList.toggle("is-open"));
+
+  $$("[data-cat-link]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    state.filter = a.getAttribute("data-cat-link");
+    renderChips(); renderProducts();
+    $("#catNav")?.classList.remove("is-open");
+    $("#boutique")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+
+  $("#waFloat")?.addEventListener("click", () => window.open(waLink(""), "_blank", "noopener"));
 
   $("#cartButton")?.addEventListener("click", openCart);
   $("#cartClose")?.addEventListener("click", closeCart);
@@ -653,7 +725,11 @@ function bindEvents() {
     if (addToCart(state.qvProduct.id, state.qvQty)) closeQuickView();
   });
 
-  $("#searchInput")?.addEventListener("input", e => { state.search = e.target.value; renderProducts(); });
+  $("#searchInput")?.addEventListener("input", e => {
+    state.search = e.target.value;
+    const clear = $("#searchClear"); if (clear) clear.hidden = !e.target.value;
+    renderProducts();
+  });
   $("#stockOnly")?.addEventListener("change", e => { state.stockOnly = e.target.checked; renderProducts(); });
   $("#resetFilters")?.addEventListener("click", () => {
     state.filter = "all"; state.search = ""; state.stockOnly = false;
@@ -706,3 +782,161 @@ boot().catch(err => {
   const grid = $("#productGrid");
   if (grid) grid.innerHTML = '<p class="empty-title" style="padding:40px 0">Catalogue indisponible.</p>';
 });
+
+
+/* ============================================================
+   Extensions: brand strip, best sellers, hero side list
+   ============================================================ */
+
+Object.assign(I18N.fr, {
+  "promo.ship": "Livraison offerte dès 500 DH",
+  "promo.cod": "Paiement à la livraison",
+  "promo.auth": "Produits de distributeurs agréés",
+  "header.searchPh": "Rechercher un produit, une marque…",
+  "header.help": "Conseil",
+  "nav.all": "Toutes les catégories",
+  "nav.all2": "Tout le catalogue",
+  "nav.brands": "Marques",
+  "nav.advice": "Conseils",
+  "nav.delivery": "Livraison",
+  "hero.kicker": "Parapharmacie en ligne · Maroc",
+  "hero.title": "La parapharmacie des marques que vous connaissez, livrée chez vous.",
+  "hero.lede": "Visage, corps, cheveux, bébé, solaires et compléments : des produits de parapharmacie authentiques, un conseil pharmacien, et la livraison dans toutes les villes du Maroc.",
+  "hero.cta1": "Découvrir la boutique",
+  "hero.cta2": "Commander sur WhatsApp",
+  "hero.p1.t": "Authentique", "hero.p1.d": "Distributeurs agréés",
+  "hero.p2.t": "24–72 h", "hero.p2.d": "Livraison au Maroc",
+  "hero.p3.t": "À la livraison", "hero.p3.d": "Paiement à réception",
+  "hero.side.kicker": "Conseil pharmacien",
+  "hero.side.text": "Une routine à construire, une peau réactive, un doute sur un produit ? Écrivez-nous sur WhatsApp.",
+  "hero.side.cta": "Voir les conseils",
+  "hero.side.badge": "Sélection",
+  "hero.side.title": "Nos meilleures ventes",
+  "trust.1.t": "Produits authentiques", "trust.1.d": "Distributeurs agréés au Maroc",
+  "trust.2.t": "Paiement à la livraison", "trust.2.d": "Vous payez à réception",
+  "trust.3.t": "Livraison 24–72 h", "trust.3.d": "Partout au Maroc",
+  "trust.4.t": "Conseil pharmacien", "trust.4.d": "Sur WhatsApp, avant de commander",
+  "cats.title": "Nos catégories",
+  "cats.lede": "Trouvez le soin qui correspond à votre besoin.",
+  "cats.all": "Tout le catalogue →",
+  "cat.visage": "Visage", "cat.corps": "Corps", "cat.cheveux": "Cheveux",
+  "cat.bebe": "Bébé", "cat.complements": "Compléments", "cat.solaires": "Solaires",
+  "brands.title": "Nos marques",
+  "brands.lede": "Les marques de parapharmacie que l'on trouve en officine.",
+  "best.title": "Meilleures ventes",
+  "best.lede": "La sélection la plus demandée en parapharmacie.",
+  "best.all": "Voir tout →",
+  "shop.title": "Tout le catalogue",
+  "advice.title": "Conseils de parapharmacie",
+  "advice.lede": "Trois repères simples pour construire une routine, sans surcharge.",
+  "advice.1.tag": "Routine", "advice.1.t": "Nettoyer, hydrater, protéger",
+  "advice.1.d": "Trois gestes suffisent au quotidien : un nettoyant doux le matin et le soir, un soin hydratant adapté à votre peau, et une protection solaire le jour.",
+  "advice.2.tag": "Solaires", "advice.2.t": "Choisir son indice",
+  "advice.2.d": "Pour une exposition au Maroc, un SPF 50+ est le choix le plus courant. Renouvelez l'application toutes les deux heures et après chaque bain.",
+  "advice.3.tag": "Bébé", "advice.3.t": "Une peau qui demande peu",
+  "advice.3.d": "Pour la peau de bébé, privilégiez des formules sans parfum, un nettoyage à l'eau tiède et un produit de change protecteur à chaque change.",
+  "advice.foot": "Ces conseils sont généraux et ne remplacent pas l'avis d'un pharmacien ou d'un médecin.",
+  "delivery.title": "Livraison & retours",
+  "delivery.1.t": "Délai", "delivery.1.d": "24 à 72 h selon la ville, après confirmation de la commande sur WhatsApp.",
+  "delivery.2.t": "Frais", "delivery.2.d": "Livraison offerte à partir de 500 DH d'achat. En dessous, les frais sont confirmés avec vous avant l'envoi.",
+  "delivery.3.t": "Paiement", "delivery.3.d": "Paiement à la livraison, en espèces, à réception du colis.",
+  "delivery.4.t": "Retours", "delivery.4.d": "Un produit non ouvert peut être retourné dans les 7 jours. Écrivez-nous sur WhatsApp pour organiser le retour.",
+  "delivery.note": "Conditions à confirmer avant l'ouverture de la boutique.",
+  "footer.tag": "Parapharmacie & dermo-cosmétique au Maroc. Visage, corps, cheveux, bébé, solaires et compléments.",
+  "footer.shop": "Boutique", "footer.help": "Aide", "footer.legal": "Informations",
+  "footer.delivery": "Livraison & retours", "footer.wa": "Commander sur WhatsApp",
+  "footer.mentions": "Mentions légales", "footer.cgv": "Conditions de vente",
+  "footer.privacy": "Confidentialité", "footer.soon": "À compléter",
+  "footer.credit": "Photos : Pexels (licence libre) — voir CREDITS.md",
+  "wa.float": "Commander"
+});
+
+Object.assign(I18N.ar, {
+  "promo.ship": "توصيل مجاني من 500 درهم",
+  "promo.cod": "الدفع عند الاستلام",
+  "promo.auth": "منتجات من موزعين معتمدين",
+  "header.searchPh": "ابحث عن منتج أو علامة…",
+  "header.help": "استشارة",
+  "nav.all": "كل الأقسام",
+  "nav.all2": "كل المنتجات",
+  "nav.brands": "العلامات",
+  "nav.advice": "نصائح",
+  "nav.delivery": "التوصيل",
+  "hero.kicker": "صيدلية أونلاين · المغرب",
+  "hero.title": "مستحضرات العلامات التي تعرفها، تصلك إلى بابك.",
+  "hero.lede": "للوجه والجسم والشعر والأطفال والواقي الشمسي والمكملات: منتجات أصلية، واستشارة صيدلي، وتوصيل إلى جميع مدن المغرب.",
+  "hero.cta1": "تصفح المتجر",
+  "hero.cta2": "اطلب عبر واتساب",
+  "hero.p1.t": "أصلي", "hero.p1.d": "موزعون معتمدون",
+  "hero.p2.t": "24–72 ساعة", "hero.p2.d": "توصيل داخل المغرب",
+  "hero.p3.t": "عند الاستلام", "hero.p3.d": "الدفع عند التسليم",
+  "hero.side.kicker": "استشارة صيدلي",
+  "hero.side.text": "تريد بناء روتين، أو لديك بشرة حساسة، أو سؤال حول منتج؟ راسلنا على واتساب.",
+  "hero.side.cta": "اقرأ النصائح",
+  "hero.side.badge": "مختارات",
+  "hero.side.title": "الأكثر مبيعاً",
+  "trust.1.t": "منتجات أصلية", "trust.1.d": "من موزعين معتمدين بالمغرب",
+  "trust.2.t": "الدفع عند الاستلام", "trust.2.d": "تدفع عند التوصيل",
+  "trust.3.t": "توصيل 24–72 ساعة", "trust.3.d": "إلى كل المغرب",
+  "trust.4.t": "استشارة صيدلي", "trust.4.d": "على واتساب قبل الطلب",
+  "cats.title": "أقسامنا",
+  "cats.lede": "اعثر على العناية التي تناسب حاجتك.",
+  "cats.all": "كل المنتجات ←",
+  "cat.visage": "الوجه", "cat.corps": "الجسم", "cat.cheveux": "الشعر",
+  "cat.bebe": "الأطفال", "cat.complements": "المكملات", "cat.solaires": "الواقي الشمسي",
+  "brands.title": "علاماتنا",
+  "brands.lede": "علامات المستحضرات شبه الطبية الموجودة في الصيدليات.",
+  "best.title": "الأكثر مبيعاً",
+  "best.lede": "أكثر ما يُطلب في المستحضرات شبه الطبية.",
+  "best.all": "عرض الكل ←",
+  "shop.title": "كل المنتجات",
+  "advice.title": "نصائح شبه طبية",
+  "advice.lede": "ثلاث نقاط بسيطة لبناء روتين دون إفراط.",
+  "advice.1.tag": "روتين", "advice.1.t": "نظّف، رطّب، احمِ",
+  "advice.1.d": "ثلاث خطوات تكفي يومياً: غسول لطيف صباحاً ومساءً، وكريم مرطب يناسب بشرتك، وواقٍ شمسي في النهار.",
+  "advice.2.tag": "الواقي الشمسي", "advice.2.t": "اختيار معامل الحماية",
+  "advice.2.d": "للتعرض للشمس في المغرب، SPF 50+ هو الخيار الأكثر شيوعاً. أعد التطبيق كل ساعتين وبعد كل سباحة.",
+  "advice.3.tag": "الأطفال", "advice.3.t": "بشرة تحتاج القليل",
+  "advice.3.d": "لبشرة الطفل، اختر تركيبات بدون عطر، وتنظيفاً بماء فاتر، وكريماً واقياً عند كل تغيير.",
+  "advice.foot": "هذه النصائح عامة ولا تعوض رأي صيدلي أو طبيب.",
+  "delivery.title": "التوصيل والإرجاع",
+  "delivery.1.t": "المدة", "delivery.1.d": "من 24 إلى 72 ساعة حسب المدينة، بعد تأكيد الطلب على واتساب.",
+  "delivery.2.t": "الثمن", "delivery.2.d": "التوصيل مجاني من 500 درهم. ما دون ذلك، نؤكد معك تكلفة التوصيل قبل الإرسال.",
+  "delivery.3.t": "الدفع", "delivery.3.d": "الدفع عند الاستلام، نقداً، عند تسلم الطلب.",
+  "delivery.4.t": "الإرجاع", "delivery.4.d": "يمكن إرجاع منتج غير مفتوح خلال 7 أيام. راسلنا على واتساب لتنظيم الإرجاع.",
+  "delivery.note": "الشروط تُؤكد قبل افتتاح المتجر.",
+  "footer.tag": "صيدلية شبه طبية ومستحضرات تجميل بالمغرب: الوجه، الجسم، الشعر، الأطفال، الواقي الشمسي والمكملات.",
+  "footer.shop": "المتجر", "footer.help": "مساعدة", "footer.legal": "معلومات",
+  "footer.delivery": "التوصيل والإرجاع", "footer.wa": "اطلب عبر واتساب",
+  "footer.mentions": "المعلومات القانونية", "footer.cgv": "شروط البيع",
+  "footer.privacy": "الخصوصية", "footer.soon": "تُضاف لاحقاً",
+  "footer.credit": "الصور: Pexels (رخصة حرة) — انظر CREDITS.md",
+  "wa.float": "اطلب"
+});
+
+function renderBrands() {
+  const strip = $("#brandStrip");
+  if (!strip || !state.data) return;
+  const names = [];
+  state.data.products.forEach(p => { if (p.brand && names.indexOf(p.brand) === -1) names.push(p.brand); });
+  const extra = ["Vichy", "Ducray", "Nuxe", "Mustela"];
+  extra.forEach(n => { if (names.indexOf(n) === -1) names.push(n); });
+  strip.innerHTML = names.slice(0, 10).map(n => `<span class="brand-chip">${n}</span>`).join("");
+}
+
+function renderBest() {
+  const grid = $("#bestGrid");
+  if (!grid || !state.data) return;
+  const best = state.data.products.filter(p => p.bestSeller).slice(0, 4);
+  grid.innerHTML = best.map(productCard).join("");
+}
+
+function renderHeroList() {
+  const list = $("#heroBestList");
+  if (!list || !state.data) return;
+  const best = state.data.products.filter(p => p.bestSeller).slice(0, 4);
+  list.innerHTML = best.map(p => `<li>
+      <a href="#boutique" data-qv="${p.id}">${productName(p)}</a>
+      <span>${fmtPrice(p.price)}</span>
+    </li>`).join("");
+}
